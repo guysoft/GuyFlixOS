@@ -2,6 +2,7 @@
 # Run the shipped ARM64 services on loopback, without booting or mounting.
 set -euo pipefail
 image=$(realpath "$1")
+source "$(dirname "$0")/../src/config"
 tmp=$(mktemp -d)
 cleanup() {
     if [[ -n ${proxy:-} ]]; then kill "$proxy" 2>/dev/null || true; fi
@@ -34,6 +35,11 @@ for addr in http:18080 https:18443; do
     curl "${opts[@]}" -f --retry 20 --retry-delay 1 --retry-connrefused "$url/" -o /dev/null
     curl "${opts[@]}" -f -c "$tmp/cookies" -d 'username=admin&password=raspberry' "$url/api/v2/auth/login"
     grep -q 'SID' "$tmp/cookies"
+    curl "${opts[@]}" -fb "$tmp/cookies" "$url/api/v2/search/plugins" |
+        python3 -c 'import json,os,sys
+expected = set(os.environ["QBITTORRENT_SEARCH_ENGINES"].split())
+enabled = {p["name"] for p in json.load(sys.stdin) if p["enabled"]}
+assert enabled == expected, (enabled, expected)'
     curl "${opts[@]}" -fb "$tmp/cookies" "$url/api/v2/app/preferences" |
         python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["save_path"].rstrip("/").endswith("/GuyFlixOS/downloads") and p["temp_path_enabled"]'
     echo "Verified $url"

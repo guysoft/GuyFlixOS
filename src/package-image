@@ -17,6 +17,8 @@ xz -t "$out/$file.xz"
     echo "$base"
     sha256sum "image-$BASE_BOARD/${base##*/}"
     echo "$QBITTORRENT_SHA256  $QBITTORRENT_URL"
+    echo "$QBITTORRENT_SEARCH_SHA256  $QBITTORRENT_SEARCH_URL"
+    echo "Search engines: $QBITTORRENT_SEARCH_ENGINES"
     echo "$TRAEFIK_SHA256  $TRAEFIK_URL"
     (cd workspace && sha256sum "$file")
     (cd "$out" && sha256sum "$file.xz")

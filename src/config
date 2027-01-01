@@ -3,6 +3,7 @@ export DIST_VERSION=0.1.0
 export BASE_BOARD="${BASE_BOARD:-libreelec_rpi5}"
 export MODULES="base(network, auto-mount-removable, traefik, qbittorrent, kodi, guyflixos)"
 export NETWORK_HOSTNAME=guyflix
+export QBITTORRENT_SEARCH_ENGINES="eztv limetorrents piratebay solidtorrents torlock torrentproject torrentscsv"
 export AUTO_MOUNT_REMOVABLE_CONFIG=guyflix.txt
 export RPI_IMAGER_NAME="$DIST_NAME $DIST_VERSION"
 export RPI_IMAGER_DESCRIPTION="LibreELEC with Kodi and qBittorrent on shared USB storage."

@@ -25,6 +25,13 @@ Getting started
    Kodi's web remote is at ``http://guyflix.local:8080/`` with user
    ``kodi`` and password ``raspberry``. Change both passwords after setup.
 
+The qBittorrent Search tab includes EZTV, LimeTorrents, The Pirate Bay,
+Solid Torrents, TorLock, TorrentProject and torrents-csv. These are installed
+from a verified snapshot of the `qBittorrent search plugins
+<https://github.com/qbittorrent/search-plugins/tree/d5350d35efee633656ccfe05f87e2614fa0e0e16>`_
+at build time. Change ``QBITTORRENT_SEARCH_ENGINES`` in ``src/config`` to
+select engines for a custom image.
+
 With ``MEDIA_UUID=auto``, the first unambiguous USB filesystem is remembered
 in ``/storage/.config/media.uuid``. A missing, ambiguous or read-only drive
 leaves qBittorrent offline; Kodi still runs. Set a new UUID to switch drives.
