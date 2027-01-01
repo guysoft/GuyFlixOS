@@ -7,7 +7,7 @@ cleanup() {
     if [[ -n ${proxy:-} ]]; then kill "$proxy" 2>/dev/null || true; fi
     if [[ -n ${client:-} ]]; then kill "$client" 2>/dev/null || true; fi
     wait || true
-    if [[ $1 != 0 ]]; then cat "$tmp"/*.log >&2 || true; fi
+    if [[ $1 != 0 ]]; then sed '/temporary password/d' "$tmp"/*.log >&2 || true; fi
     rm -rf "$tmp"
 }
 trap 'cleanup $?' EXIT
@@ -17,6 +17,7 @@ mcopy -i "$image@@$offset" ::custompios.tgz .
 tar -xzf custompios.tgz
 test "$(cat .cache/hostname)" = guyflix
 export HOME="$tmp"
+export XDG_CONFIG_HOME="$tmp/.config" XDG_DATA_HOME="$tmp/.local/share" XDG_CACHE_HOME="$tmp/.cache"
 sed -i "s|/var/media/downloads|$tmp/data|g; s/Port=8081/Port=18081/" .config/qBittorrent/qBittorrent.conf
 qemu-aarch64 .config/qbittorrent-nox --confirm-legal-notice >client.log 2>&1 &
 client=$!
