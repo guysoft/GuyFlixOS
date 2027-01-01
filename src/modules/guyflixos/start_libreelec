@@ -1,0 +1,45 @@
+cat > "$storage/.config/traefik/routes/qbittorrent.yml" <<EOF
+http:
+  routers:
+    qbittorrent:
+      rule: PathPrefix(\`/\`)
+      entryPoints: [web, secure]
+      service: qbittorrent
+  services:
+    qbittorrent:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:$QBITTORRENT_PORT
+EOF
+cat > "$storage/.kodi/userdata/sources.xml" <<EOF
+<sources>
+  <video>
+    <source>
+      <name>Downloads</name>
+      <path pathversion="1">$QBITTORRENT_PATH/downloads/</path>
+      <allowsharing>false</allowsharing>
+    </source>
+    <source>
+      <name>Movies</name>
+      <path pathversion="1">$QBITTORRENT_PATH/movies/</path>
+      <allowsharing>false</allowsharing>
+    </source>
+    <source>
+      <name>TV Shows</name>
+      <path pathversion="1">$QBITTORRENT_PATH/tvshows/</path>
+      <allowsharing>false</allowsharing>
+    </source>
+  </video>
+</sources>
+EOF
+mkdir -p "$units/qbittorrent.service.d"
+cat > "$units/qbittorrent.service.d/categories.conf" <<EOF
+[Service]
+ExecStartPre=/usr/bin/mkdir -p $QBITTORRENT_PATH/movies $QBITTORRENT_PATH/tvshows
+EOF
+cat > "$storage/.config/qBittorrent/categories.json" <<EOF
+{
+  "Movies": {"save_path": "$QBITTORRENT_PATH/movies"},
+  "TV Shows": {"save_path": "$QBITTORRENT_PATH/tvshows"}
+}
+EOF
