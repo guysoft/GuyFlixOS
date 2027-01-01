@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export BASE_BOARD=${1:?Expected libreelec_rpi4 or libreelec_rpi5}
+source config
+source "$CUSTOM_PI_OS_PATH/modules/traefik/config"
+source "$CUSTOM_PI_OS_PATH/modules/qbittorrent/config"
+base=$(python3 -c 'import os,yaml; print(yaml.safe_load(open(os.environ["CUSTOM_PI_OS_PATH"]+"/images.yml"))["images"][os.environ["BASE_BOARD"]]["url"])')
+file="$DIST_NAME-$DIST_VERSION-${BASE_BOARD#libreelec_}-aarch64.img"
+out=workspace/package
+mkdir -p "$out"
+xz -T2 -3 -c "workspace/$file" > "$out/$file.xz"
+xz -t "$out/$file.xz"
+{
+    echo "GuyFlixOS $(git rev-parse HEAD)"
+    echo "CustomPiOS $(git -C "$CUSTOM_PI_OS_PATH" rev-parse HEAD)"
+    echo "$base"
+    sha256sum "image-$BASE_BOARD/${base##*/}"
+    echo "$QBITTORRENT_SHA256  $QBITTORRENT_URL"
+    echo "$TRAEFIK_SHA256  $TRAEFIK_URL"
+    (cd workspace && sha256sum "$file")
+    (cd "$out" && sha256sum "$file.xz")
+} > "$out/$file.provenance.txt"
+(cd "$out" && sha256sum *.img.xz > SHA256SUMS)

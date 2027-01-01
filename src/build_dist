@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export DIST_PATH="$(cd "$(dirname "$0")" && pwd)"
+export CUSTOM_PI_OS_PATH="${CUSTOM_PI_OS_PATH:-$DIST_PATH/../../CustomPiOS/src}"
+export BASE_BOARD="${1:-libreelec_rpi5}"
+case "$BASE_BOARD" in
+    libreelec_rpi4|libreelec_rpi5) ;;
+    *) echo "Usage: $0 [libreelec_rpi4|libreelec_rpi5]" >&2; exit 2 ;;
+esac
+cd "$DIST_PATH"
+export BASE_IMAGE_PATH="$DIST_PATH/image-$BASE_BOARD"
+mkdir -p "$BASE_IMAGE_PATH"
+python3 "$CUSTOM_PI_OS_PATH/custompios_core/base_image_downloader.py"
+exec "$CUSTOM_PI_OS_PATH/build_custom_os" -l no default

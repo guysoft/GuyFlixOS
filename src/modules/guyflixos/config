@@ -1,0 +1,4 @@
+set +x
+export QBITTORRENT_PATH=/var/media/downloads/GuyFlixOS
+export QBITTORRENT_PASSWORD="${QBITTORRENT_PASSWORD:-raspberry}"
+export KODI_PASSWORD="${KODI_PASSWORD:-raspberry}"
