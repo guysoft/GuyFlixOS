@@ -1,0 +1,62 @@
+GuyFlixOS
+=========
+
+GuyFlixOS combines LibreELEC, Kodi and qBittorrent on a Raspberry Pi 4 or 5.
+Download from a browser and play completed files on the TV. Both applications
+use the same external USB drive.
+
+0.1.0 is in development. Pi 5 hardware validation is pending.
+
+Getting started
+---------------
+
+1. Flash the image for your Pi model to an SD card. Connect Ethernet and HDMI.
+2. Connect one writable USB drive (ext4, exFAT, NTFS or FAT32). Existing
+   files are kept. For multiple drives, edit ``guyflix.txt`` on the SD boot
+   partition before startup and set ``MEDIA_UUID=`` to the filesystem UUID.
+3. Boot and let LibreELEC resize storage and reboot. Its boot partition is
+   mounted at ``/flash``. The hostname is ``guyflix``.
+4. Open ``https://guyflix.local/`` (or ``http://guyflix.local/``).
+   Sign in as ``admin`` with password ``raspberry``. Traefik generates a
+   self-signed certificate on the device, so browsers warn on first use.
+5. In Kodi, open Videos → Files → Downloads. Movies and TV Shows have
+   separate folders for category-based automatic torrent management.
+   Kodi's web remote is at ``http://guyflix.local:8080/`` with user
+   ``kodi`` and password ``raspberry``. Change both passwords after setup.
+
+With ``MEDIA_UUID=auto``, the first unambiguous USB filesystem is remembered
+in ``/storage/.config/media.uuid``. A missing, ambiguous or read-only drive
+leaves qBittorrent offline; Kodi still runs. Set a new UUID to switch drives.
+Files live under ``GuyFlixOS/`` on that drive, with ``incomplete/`` outside
+Kodi's sources. To supply your own TLS certificate replace ``server.key``
+and ``server.crt`` under ``/storage/.config/traefik/`` and reboot.
+
+Building
+--------
+
+On Linux use bash, git, Python 3 with PyYAML and GitPython, curl, fdisk,
+mtools, gzip, tar and xz. The web test also uses OpenSSL and qemu-aarch64.
+From this repository, with the LibreELEC branch of CustomPiOS alongside it::
+
+    export CUSTOM_PI_OS_PATH="$(realpath ../CustomPiOS/src)"
+    src/build_dist libreelec_rpi5
+    bash testing/web.sh src/workspace/*-rpi5-aarch64.img
+    bash src/package-image libreelec_rpi5
+
+Use ``libreelec_rpi4`` for Pi 4. Images are in ``src/workspace/`` and
+compressed artifacts, hashes and build inputs in ``src/workspace/package/``.
+The upstream changes are tracked in `CustomPiOS #287
+<https://github.com/guysoft/CustomPiOS/pull/287>`_.
+
+Pi 5 hardware test
+------------------
+
+Keep the PiFlasher USB device connected. Use ``lsblk -o NAME,MODEL,SERIAL,FSTYPE,UUID,MOUNTPOINTS``
+on the flasher to identify the **extra test drive**. Prepare a separate copy::
+
+    bash testing/prepare-pirig.sh src/workspace/*-rpi5-aarch64.img "$TEST_UUID"
+
+Flash only the resulting ``-pirig.img`` on the rig. Check Kodi on HDMI,
+both web logins, and playback of a local test torrent. Disconnect the media
+drive, confirm downloads stop, then reconnect and check recovery. Verify
+that PiFlasher stayed unmounted throughout and still boots afterwards.
