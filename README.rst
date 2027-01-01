@@ -5,7 +5,8 @@ GuyFlixOS combines LibreELEC, Kodi and qBittorrent on a Raspberry Pi 4 or 5.
 Download from a browser and play completed files on the TV. Both applications
 use the same external USB drive.
 
-0.1.0 is in development. Pi 5 hardware validation is pending.
+0.1.0 is in development. Boot, SD download and playback have been tested
+on a Raspberry Pi 5. External drive testing is pending.
 
 Getting started
 ---------------
@@ -59,6 +60,14 @@ Flash the resulting ``-sd-test.img``. It disables USB selection and puts
 both applications' media under ``/storage/GuyFlixOS/``. Use a small test
 file. For key-only SSH access on this test copy, set ``RIG_SSH_PUBLIC_KEY``
 to the path of a public ``.pub`` file when preparing the image.
+
+From a Linux machine with ffmpeg, Node.js, jq and curl on the same LAN,
+run a complete test with a fresh 30-second clip::
+
+    bash testing/sd-smoke.sh guyflix.local
+
+Set ``RIG_CLI`` to the absolute path to the rig CLI to capture HDMI evidence.
+Each run leaves one small test clip and torrent on the Pi.
 
 With a locally seeded single-file video torrent, verify the download and
 Kodi playback over the LAN using curl and jq::

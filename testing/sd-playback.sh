@@ -18,12 +18,14 @@ qbt() {
 kodi() {
     curl -fsS --noproxy '*' -u kodi:raspberry -H 'Content-Type: application/json' \
         "http://$ip:8080/jsonrpc" --data "$(jq -cn --arg method "$1" --argjson params "$2" \
-        '{jsonrpc:"2.0",id:1,method:$method,params:$params}')" | jq -e '.result'
+        '{jsonrpc:"2.0",id:1,method:$method,params:$params}')" | jq -e 'if .error then error(.error.message) else .result end'
 }
 qbt auth/login -d 'username=admin&password=raspberry'
 qbt app/preferences | jq -e --arg dir "$dir" '(.save_path | rtrimstr("/")) == ($dir | rtrimstr("/"))'
 kodi Files.GetSources '{"media":"video"}' | jq -e --arg dir "$dir" '.sources[] | select(.file == $dir)'
-qbt torrents/add -F "torrents=@$torrent"
+if ! qbt torrents/info | jq -e --arg name "$name" 'any(.[]; .name == $name)' >/dev/null; then
+    qbt torrents/add -F "torrents=@$torrent"
+fi
 for attempt in {1..60}; do
     if qbt torrents/info | jq -e --arg name "$name" '.[] | select(.name == $name and .progress == 1)' >/dev/null; then
         break
@@ -32,9 +34,18 @@ for attempt in {1..60}; do
 done
 qbt torrents/info | jq -e --arg path "$dir$name" --argjson size "$(stat -c%s "$file")" \
     '.[] | select(.content_path == $path and .progress == 1 and .size == $size) | {content_path,downloaded,progress}'
-kodi Files.GetDirectory "$(jq -cn --arg d "$dir" '{directory:$d,media:"video"}')" |
-    jq -e --arg path "$dir$name" '.files[] | select(.file == $path)'
-kodi Player.Open "$(jq -cn --arg path "$dir$name" '{item:{file:$path}}')"
+# Non-shared sources reject remote directory reads. Navigate the actual TV UI.
+kodi GUI.ActivateWindow "$(jq -cn --arg d "$dir" '{window:"videos",parameters:[$d,"return"]}')"
+for attempt in {1..15}; do
+    sleep 0.5
+    item=$(kodi XBMC.GetInfoLabels '{"labels":["Container.FolderPath","ListItem.FileName"]}')
+    [[ $(jq -r '."Container.FolderPath"' <<<"$item") == "$dir" ]] || continue
+    if [[ $(jq -r '."ListItem.FileName"' <<<"$item") == "$name" ]]; then
+        kodi Input.Select '{}'
+        break
+    fi
+    kodi Input.Down '{}'
+done
 for attempt in {1..12}; do
     if kodi Player.GetItem '{"playerid":1,"properties":["file"]}' |
        jq -e --arg path "$dir$name" '.item.file == $path' >/dev/null &&
