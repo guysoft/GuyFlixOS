@@ -51,6 +51,23 @@ The upstream changes are tracked in `CustomPiOS #287
 Pi 5 hardware test
 ------------------
 
+For a smoke test without a media drive, prepare a separate SD-only copy::
+
+    bash testing/prepare-pirig.sh src/workspace/*-rpi5-aarch64.img --sd-only
+
+Flash the resulting ``-sd-test.img``. It disables USB selection and puts
+both applications' media under ``/storage/GuyFlixOS/``. Use a small test
+file. For key-only SSH access on this test copy, set ``RIG_SSH_PUBLIC_KEY``
+to the path of a public ``.pub`` file when preparing the image.
+
+With a locally seeded single-file video torrent, verify the download and
+Kodi playback over the LAN using curl and jq::
+
+    bash testing/sd-playback.sh "$PI_IP" clip.torrent clip.mp4
+
+USB test
+~~~~~~~~
+
 Keep the PiFlasher USB device connected. Use ``lsblk -o NAME,MODEL,SERIAL,FSTYPE,UUID,MOUNTPOINTS``
 on the flasher to identify the **extra test drive**. Prepare a separate copy::
 
